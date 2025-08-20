@@ -61,6 +61,7 @@ const services = [
 
 const doctors = [
   {
+    id: 1,
     name: "Dr. Sarah Johnson",
     specialty: "Cardiologist",
     experience: "15 years",
@@ -69,6 +70,7 @@ const doctors = [
     image: "https://images.unsplash.com/photo-1655913197756-fbcf99b273cb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBzdGV0aG9zY29wZSUyMG1lZGljYWx8ZW58MXx8fHwxNzU1MzI3OTE3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
   },
   {
+    id: 2,
     name: "Dr. Michael Chen",
     specialty: "Neurologist",
     experience: "12 years",
@@ -77,6 +79,7 @@ const doctors = [
     image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtZWRpY2FsJTIwdGVhbSUyMGhvc3BpdGFsfGVufDF8fHx8MTc1NTMyMTg3Nnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
   },
   {
+    id: 3,
     name: "Dr. Emily Rodriguez",
     specialty: "Pediatrician",
     experience: "10 years",
@@ -85,6 +88,7 @@ const doctors = [
     image: "https://images.unsplash.com/photo-1723513198534-c3cd2e033815?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxob3NwaXRhbCUyMGVtZXJnZW5jeSUyMHJvb218ZW58MXx8fHwxNzU1MzQ2MjUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
   },
   {
+    id: 4,
     name: "Dr. David Thompson",
     specialty: "Orthopedic Surgeon",
     experience: "18 years",
@@ -93,6 +97,7 @@ const doctors = [
     image: "https://images.unsplash.com/photo-1655913197756-fbcf99b273cb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBzdGV0aG9zY29wZSUyMG1lZGljYWx8ZW58MXx8fHwxNzU1MzI3OTE3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
   },
   {
+    id: 5,
     name: "Dr. Lisa Wang",
     specialty: "Ophthalmologist",
     experience: "14 years",
@@ -101,6 +106,7 @@ const doctors = [
     image: "https://images.unsplash.com/photo-1655913197756-fbcf99b273cb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBzdGV0aG9zY29wZSUyMG1lZGljYWx8ZW58MXx8fHwxNzU1MzI3OTE3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
   },
   {
+    id: 6,
     name: "Dr. Robert Kumar",
     specialty: "Internal Medicine",
     experience: "16 years",

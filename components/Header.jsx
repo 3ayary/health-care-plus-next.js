@@ -1,11 +1,14 @@
+'use client';
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+
+import { usePathname } from "next/navigation";
+import Link from 'next/link';
 import { Menu, X, Phone, Clock } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const location = useLocation();
+  const location = usePathname();
 
   const navigation = [
     { name: 'Home', href: '/' },
@@ -41,7 +44,7 @@ export function Header() {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold">H+</span>
             </div>
@@ -53,7 +56,7 @@ export function Header() {
             {navigation.map((item) => (
               <Link
                 key={item.name}
-                to={item.href}
+                href={item.href}
                 className={`transition-colors hover:text-blue-600 ${
                   isActive(item.href) ? 'text-blue-600 font-medium' : 'text-gray-600'
                 }`}
@@ -65,7 +68,7 @@ export function Header() {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-4">
-            <Link to="/booking">
+            <Link href="/doctors">
               <Button>Book Appointment</Button>
             </Link>
           </div>
@@ -86,7 +89,7 @@ export function Header() {
               {navigation.map((item) => (
                 <Link
                   key={item.name}
-                  to={item.href}
+                  href={item.href}
                   className={`block px-4 py-2 transition-colors hover:bg-gray-50 ${
                     isActive(item.href) ? 'text-blue-600 font-medium bg-blue-50' : 'text-gray-600'
                   }`}
@@ -96,7 +99,7 @@ export function Header() {
                 </Link>
               ))}
               <div className="px-4 pt-4">
-                <Link to="/booking" onClick={() => setIsMenuOpen(false)}>
+                <Link href="/booking" onClick={() => setIsMenuOpen(false)}>
                   <Button className="w-full">Book Appointment</Button>
                 </Link>
               </div>

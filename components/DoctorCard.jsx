@@ -4,8 +4,8 @@ import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 
-export function DoctorCard({ name, specialty, description, image, showBookButton = false, index = 0 }) {
-  const doctorId = index;
+export function DoctorCard({id, name, specialty, description, image, showBookButton = false, index = 0 }) {
+  const doctorId = id; 
 
   return (
     <Card className="h-full hover:shadow-lg transition-shadow">
@@ -23,12 +23,12 @@ export function DoctorCard({ name, specialty, description, image, showBookButton
         
         {showBookButton && (
           <div className="flex flex-col gap-2">
-            <Link to={`/doctors/${doctorId}`}>
+            <Link href={`/doctors/${doctorId}`}>
               <Button variant="outline" className="w-full">
                 View Profile
               </Button>
             </Link>
-            <Link to="/booking">
+            <Link href={`/doctors/${doctorId}/book`}>
               <Button className="w-full">
                 Book Appointment
               </Button>
