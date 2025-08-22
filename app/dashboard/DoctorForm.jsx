@@ -1,69 +1,167 @@
-import { useState, useEffect } from 'react';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
-import { Textarea } from '../../components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+"use client";
+
+import { useState, useEffect } from "react";
+
+import { Button } from "../../components/ui/button";
+
+import { Input } from "../../components/ui/input";
+
+import { Label } from "../../components/ui/label";
+
+import { Textarea } from "../../components/ui/textarea";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
+
+import { supabase } from "@/lib/supabaseClient";
+
+import { addDoctor, updateDoctor } from "@/lib/services/doctorService";
 
 export function DoctorForm({ doctor, onSubmit, onCancel }) {
   const [formData, setFormData] = useState({
-    name: '',
-    specialization: '',
-    experience: '',
-    education: '',
-    location: '',
-    rating: 4.5,
-    imageUrl: '',
-    description: ''
+    name: "",
+    specialty: "",
+    experience: "",
+    education: "",
+    imgUrl: "",
+    description: "",
   });
 
+  const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
   useEffect(() => {
     if (doctor) {
-      setFormData({
-        name: doctor.name,
-        specialization: doctor.specialization,
-        experience: doctor.experience,
-        education: doctor.education,
-        location: doctor.location,
-        rating: doctor.rating,
-        imageUrl: doctor.imageUrl,
-        description: doctor.description
-      });
+      setFormData((prev) => ({
+        ...prev, // ✅ احتفظ بالقيم الحالية اللي غيرتها
+        name: doctor.name || "",
+        specialty: doctor.specialty || prev.specialty, // ✅ ما تغيرش لو فيه قيمة
+        experience: doctor.experience || "",
+        education: doctor.education || "",
+        imgUrl: doctor.imgUrl || "",
+        description: doctor.description || "",
+      }));
     }
   }, [doctor]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit(formData);
+  // Clear errors when data changes
+  const handleInputChange = (field, value) => {
+    setFormData({ ...formData, [field]: value });
+    if (errors[field]) {
+      setErrors({ ...errors, [field]: null });
+    }
   };
 
-  const specializations = [
-    'Cardiologist',
-    'Pediatrician',
-    'Orthopedic Surgeon',
-    'Dermatologist',
-    'Neurologist',
-    'Psychiatrist',
-    'General Practitioner',
-    'Emergency Medicine',
-    'Internal Medicine',
-    'Gynecologist'
-  ];
+  const handleImageUpload = async (e) => {
+    try {
+      setUploading(true);
+      setErrors({ ...errors, imgUrl: null });
+      const file = e.target.files[0];
+      if (!file) return;
+      // Check file type
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowedTypes.includes(file.type)) {
+        setErrors({ ...errors, imgUrl: "Only JPEG, PNG, WEBP files allowed" });
+        return;
+      }
+      // Check file size (5MB max)
+      if (file.size > 5 * 1024 * 1024) {
+        setErrors({ ...errors, imgUrl: "File size must be less than 5MB" });
+        return;
+      }
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(7)}.${fileExt}`;
+      const filePath = `profile-images/${fileName}`;
+      const { error: uploadError } = await supabase.storage
+        .from("doctors")
+        .upload(filePath, file);
+      if (uploadError) throw uploadError;
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("doctors").getPublicUrl(filePath);
+      setFormData((prev) => ({ ...prev, imgUrl: publicUrl }));
+    } catch (err) {
+      console.error("Upload error:", err);
+      setErrors({ ...errors, imgUrl: `Image upload failed: ${err.message}` });
+    } finally {
+      setUploading(false);
+    }
+  };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
 
-  const departments = [
-    'Cardiology Department',
-    'Pediatrics Department',
-    'Orthopedics Department',
-    'Dermatology Department',
-    'Neurology Department',
-    'Psychiatry Department',
-    'General Medicine',
-    'Emergency Department',
-    'Gynecology Department'
-  ];
+    try {
+      let data;
+      if (doctor?.id) {
+        // ✅ Update
+        data = await updateDoctor(doctor.id, formData);
+      } else {
+        // ✅ Add
+        data = await addDoctor(formData);
+      }
 
+      // Clear form after successful add
+      if (!doctor) {
+        setFormData({
+          name: "",
+          specialty: "",
+          experience: "",
+          education: "",
+          imgUrl: "",
+          description: "",
+        });
+      }
+
+      onSubmit(data); // بيرجع Object واحد للـ parent
+    } catch (err) {
+      console.error("Database error:", err);
+      const errorMessage = err.message || "Database error occurred";
+      setErrors({ submit: errorMessage });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleUpdate = async (updatedFields) => {
+    try {
+      // Only the changed fields will be updated in the database
+      const updatedDoctor = await updateDoctor(doctor.id, updatedFields);
+
+      // Update local state with the returned data
+      setDoctor((prevDoctor) => ({
+        ...prevDoctor,
+        ...updatedDoctor,
+      }));
+    } catch (error) {
+      console.error("Update failed", error);
+    }
+  };
+
+  const specialties = [
+    "Cardiologist",
+    "Pediatrician",
+    "Orthopedic Surgeon",
+    "Dermatologist",
+    "Neurologist",
+    "Psychiatrist",
+    "General Practitioner",
+    "Emergency Medicine",
+    "Internal Medicine",
+    "Gynecologist",
+  ];
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-h-96 overflow-y-auto">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 max-h-96 overflow-y-auto"
+    >
       <div>
         <Label htmlFor="name">Full Name</Label>
         <Input
@@ -73,18 +171,19 @@ export function DoctorForm({ doctor, onSubmit, onCancel }) {
           required
         />
       </div>
-
       <div>
         <Label htmlFor="specialization">Specialization</Label>
         <Select
-          value={formData.specialization}
-          onValueChange={(value) => setFormData({ ...formData, specialization: value })}
+          value={formData.specialty}
+          onValueChange={(value) =>
+            setFormData({ ...formData, specialty: value })
+          }
         >
           <SelectTrigger>
             <SelectValue placeholder="Select specialization" />
           </SelectTrigger>
           <SelectContent>
-            {specializations.map((spec) => (
+            {specialties.map((spec) => (
               <SelectItem key={spec} value={spec}>
                 {spec}
               </SelectItem>
@@ -92,93 +191,65 @@ export function DoctorForm({ doctor, onSubmit, onCancel }) {
           </SelectContent>
         </Select>
       </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="experience">Experience</Label>
-          <Input
-            id="experience"
-            value={formData.experience}
-            onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
-            placeholder="e.g., 15 years"
-            required
-          />
-        </div>
-        <div>
-          <Label htmlFor="rating">Rating</Label>
-          <Input
-            id="rating"
-            type="number"
-            min="1"
-            max="5"
-            step="0.1"
-            value={formData.rating}
-            onChange={(e) => setFormData({ ...formData, rating: parseFloat(e.target.value) })}
-            required
-          />
-        </div>
+      <div>
+        <Label htmlFor="experience">Experience</Label>
+        <Input
+          id="experience"
+          value={formData.experience}
+          onChange={(e) =>
+            setFormData({ ...formData, experience: e.target.value })
+          }
+          placeholder="e.g., 15 years"
+          required
+        />
       </div>
-
       <div>
         <Label htmlFor="education">Education</Label>
         <Input
           id="education"
           value={formData.education}
-          onChange={(e) => setFormData({ ...formData, education: e.target.value })}
+          onChange={(e) =>
+            setFormData({ ...formData, education: e.target.value })
+          }
           placeholder="e.g., Harvard Medical School"
           required
         />
       </div>
-
       <div>
-        <Label htmlFor="location">Department/Location</Label>
-        <Select
-          value={formData.location}
-          onValueChange={(value) => setFormData({ ...formData, location: value })}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Select department" />
-          </SelectTrigger>
-          <SelectContent>
-            {departments.map((dept) => (
-              <SelectItem key={dept} value={dept}>
-                {dept}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div>
-        <Label htmlFor="imageUrl">Profile Image URL</Label>
+        <Label htmlFor="imageUpload">Profile Image</Label>
         <Input
-          id="imageUrl"
-          value={formData.imageUrl}
-          onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-          placeholder="https://example.com/image.jpg"
-          required
+          id="imageUpload"
+          type="file"
+          accept="image/*"
+          onChange={handleImageUpload}
+          disabled={uploading}
         />
+        {formData.imgUrl && (
+          <img
+            src={formData.imgUrl}
+            alt="Preview"
+            className="mt-2 w-20 h-20 rounded-full object-cover"
+          />
+        )}
       </div>
-
       <div>
         <Label htmlFor="description">Description</Label>
         <Textarea
           id="description"
           value={formData.description}
-          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+          onChange={(e) =>
+            setFormData({ ...formData, description: e.target.value })
+          }
           placeholder="Brief description of the doctor's expertise and background"
           rows={3}
           required
         />
       </div>
-
       <div className="flex justify-end space-x-2 pt-4">
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit">
-          {doctor ? 'Update' : 'Add'} Doctor
-        </Button>
+        <Button type="submit">{doctor ? "Update" : "Add"} Doctor</Button>
       </div>
     </form>
   );

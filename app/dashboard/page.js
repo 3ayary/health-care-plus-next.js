@@ -1,12 +1,30 @@
 'use client'
-import { useState } from 'react';
+
 import { Sidebar } from './Sidebar';
 import { AppointmentsTab } from './AppointmentsTab';
 import { DoctorsTab } from './DoctorsTab';
 import { ContentTab } from './ContentTab';
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+import { useRouter } from "next/navigation";
 
 export default function Page() {
   const [activeTab, setActiveTab] = useState('appointments');
+
+  const router = useRouter();
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+
+      if (!session) {
+        router.push("/login");
+      }
+    };
+
+    checkUser();
+  }, [router]);
+
 
   const renderContent = () => {
     switch (activeTab) {

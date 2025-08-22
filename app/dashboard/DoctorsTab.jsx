@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Plus, Search, Edit, Trash2, User, Star, MapPin } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Plus, Search, Edit, Trash2, User } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
@@ -7,80 +7,63 @@ import { Badge } from '../../components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
 import { DoctorForm } from './DoctorForm';
 import { toast } from 'sonner';
+import { getDoctors, addDoctor, updateDoctor, deleteDoctor } from "@/lib/services/doctorService";
 
 export function DoctorsTab() {
-  const [doctors, setDoctors] = useState([
-    {
-      id: '1',
-      name: 'Dr. Sarah Johnson',
-      specialization: 'Cardiologist',
-      experience: '15 years',
-      education: 'Harvard Medical School',
-      location: 'Cardiology Department',
-      rating: 4.9,
-      imageUrl: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400',
-      description: 'Specialized in cardiovascular diseases and interventional cardiology.'
-    },
-    {
-      id: '2',
-      name: 'Dr. Michael Chen',
-      specialization: 'Pediatrician',
-      experience: '12 years',
-      education: 'Johns Hopkins University',
-      location: 'Pediatrics Department',
-      rating: 4.8,
-      imageUrl: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400',
-      description: 'Expert in child healthcare and developmental pediatrics.'
-    },
-    {
-      id: '3',
-      name: 'Dr. Emily Davis',
-      specialization: 'Orthopedic Surgeon',
-      experience: '18 years',
-      education: 'Stanford Medical School',
-      location: 'Orthopedics Department',
-      rating: 4.9,
-      imageUrl: 'https://images.unsplash.com/photo-1594824835047-89def89c2d3d?w=400',
-      description: 'Specializes in joint replacement and sports medicine.'
+  const [doctors, setDoctors] = useState([]);
+
+  const fetchDoctors = async () => {
+    try {
+      const data = await getDoctors();
+      setDoctors(data);
+    } catch (err) {
+      console.error("Fetch error:", err.message);
     }
-  ]);
+  };
+
+  useEffect(() => {
+    fetchDoctors();
+  }, []);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [editingDoctor, setEditingDoctor] = useState(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const filteredDoctors = doctors.filter(doctor =>
-    doctor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    doctor.specialization.toLowerCase().includes(searchTerm.toLowerCase())
+    doctor.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    doctor.specialty?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleAddDoctor = (newDoctor) => {
-    const doctor = {
-      ...newDoctor,
-      id: Date.now().toString()
-    };
-    setDoctors([...doctors, doctor]);
-    setIsDialogOpen(false);
-    toast.success('Doctor added successfully');
-  };
+  // ✅ Add doctor from Supabase
+const handleAddDoctor = async (newDoctor) => {
+  const doctor = await addDoctor(newDoctor); // بيرجع object من Supabase فيه id حقيقي
+  setDoctors([...doctors, doctor]);
+  setIsDialogOpen(false);
+  toast.success("Doctor added successfully");
+};
 
-  const handleEditDoctor = (updatedDoctor) => {
-    if (editingDoctor) {
-      setDoctors(doctors.map(doc => 
-        doc.id === editingDoctor.id 
-          ? { ...updatedDoctor, id: editingDoctor.id }
-          : doc
-      ));
-      setEditingDoctor(null);
-      setIsDialogOpen(false);
-      toast.success('Doctor updated successfully');
-    }
-  };
 
-  const handleDeleteDoctor = (id) => {
+  // ✅ Update doctor from Supabase
+const handleEditDoctor = async (updatedDoctor) => {
+  const doctor = await updateDoctor(updatedDoctor.id, updatedDoctor);
+  setDoctors(doctors.map(d => d.id === doctor.id ? doctor : d));
+  setEditingDoctor(null);
+  setIsDialogOpen(false);
+  toast.success("Doctor updated successfully");
+};
+
+
+// ✅ Delete doctor from Supabase
+const handleDeleteDoctor = async (id) => {
+  try {
+    await deleteDoctor(id);
     setDoctors(doctors.filter(doc => doc.id !== id));
-    toast.success('Doctor removed successfully');
-  };
+    toast.success("Doctor removed successfully");
+  } catch (err) {
+    console.error("Delete error:", err.message);
+    toast.error("Failed to delete doctor");
+  }
+};
 
   return (
     <div className="space-y-6">
@@ -89,7 +72,7 @@ export function DoctorsTab() {
           <h1 className="text-2xl font-semibold text-gray-900">Doctors</h1>
           <p className="text-gray-600">Manage hospital doctors and staff</p>
         </div>
-        
+
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button onClick={() => setEditingDoctor(null)}>
@@ -126,18 +109,18 @@ export function DoctorsTab() {
             </div>
           </div>
         </CardHeader>
-        
+
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {filteredDoctors.map((doctor) => (
               <div key={doctor.id} className="border rounded-lg p-4 hover:bg-gray-50">
                 <div className="flex items-start space-x-4">
                   <img
-                    src={doctor.imageUrl}
+                    src={doctor.imgUrl}
                     alt={doctor.name}
                     className="w-16 h-16 rounded-full object-cover"
                   />
-                  
+
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-2">
                       <h3 className="font-medium text-gray-900">{doctor.name}</h3>
@@ -161,25 +144,17 @@ export function DoctorsTab() {
                         </Button>
                       </div>
                     </div>
-                    
+
                     <div className="space-y-1 text-sm text-gray-600">
                       <div className="flex items-center">
-                        <Badge variant="secondary">{doctor.specialization}</Badge>
+                        <Badge variant="secondary">{doctor.specialty}</Badge>
                       </div>
                       <div className="flex items-center">
                         <User className="w-4 h-4 mr-2" />
                         {doctor.experience} experience
                       </div>
-                      <div className="flex items-center">
-                        <MapPin className="w-4 h-4 mr-2" />
-                        {doctor.location}
-                      </div>
-                      <div className="flex items-center">
-                        <Star className="w-4 h-4 mr-2 text-yellow-500" />
-                        {doctor.rating} rating
-                      </div>
                     </div>
-                    
+
                     <p className="mt-2 text-sm text-gray-500 line-clamp-2">
                       {doctor.description}
                     </p>
@@ -187,7 +162,7 @@ export function DoctorsTab() {
                 </div>
               </div>
             ))}
-            
+
             {filteredDoctors.length === 0 && (
               <div className="col-span-full text-center py-8 text-gray-500">
                 No doctors found
