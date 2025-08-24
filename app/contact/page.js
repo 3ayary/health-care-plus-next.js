@@ -7,11 +7,13 @@ import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { ContactInfoCard } from '../../components/ContactInfoCard';
-import { hospitalData } from '../../constants/hospitalData';
+import { useHospitalData } from '../../constants/hospitalData';
 import { MapPin, Phone, Mail, Clock, MessageSquare, Navigation } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function ContactPage() {
+      const { loading, services, doctors, stats, contactInfo } = useHospitalData();
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -159,7 +161,7 @@ export default function ContactPage() {
           <div className="lg:col-span-1">
             <div className="space-y-6">
               {/* Contact Information Cards */}
-              {hospitalData.contactInfo.map((info, index) => (
+              {contactInfo.map((info, index) => (
                 <ContactInfoCard key={index} {...info} />
               ))}
 

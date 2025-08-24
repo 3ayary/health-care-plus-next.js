@@ -1,7 +1,11 @@
+'use client';
 import { DoctorCard } from './DoctorCard';
-import { hospitalData } from '../constants/hospitalData';
 
+import { useHospitalData} from '../constants/hospitalData';
 export function DoctorsSection() {
+    const { loading, services, doctors, stats, contactInfo } = useHospitalData();
+
+  if (loading) return <p>Loading data...</p>;
   return (
     <section id="doctors" className="py-20">
       <div className="container mx-auto px-4">
@@ -16,14 +20,14 @@ export function DoctorsSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {hospitalData.doctors.slice(0, 4).map((doctor, index) => (
+          {doctors.slice(0, 4).map((doctor, index) => (
             <DoctorCard
               key={index}
               index={index}
               name={doctor.name}
               specialty={doctor.specialty}
               description={doctor.description}
-              image={doctor.image}
+              imgUrl={doctor.imgUrl}
             />
           ))}
         </div>

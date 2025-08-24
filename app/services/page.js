@@ -1,24 +1,11 @@
+'use client';
 import { ServiceCard } from '../../components/ServiceCard';
-import { hospitalData } from '../../constants/hospitalData';
-import { 
-  Heart, 
-  Brain, 
-  Baby, 
-  Bone, 
-  Eye, 
-  Stethoscope,
-  Activity,
-  Shield,
-  Award,
-  Users,
-  Building,
-  Phone,
-  Mail,
-  MapPin,
-  Clock
-} from 'lucide-react';
+import { useHospitalData } from '../../constants/hospitalData';
+
 
 export default function Page() {
+      const { loading, services, doctors, stats, contactInfo } = useHospitalData();
+
   return (
     <div className="py-16">
       <div className="container mx-auto px-4">
@@ -32,7 +19,7 @@ export default function Page() {
 
         {/* Services Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-          {hospitalData.services.map((service, index) => (
+          {services.map((service, index) => (
             <ServiceCard key={index} {...service} />
           ))}
         </div>

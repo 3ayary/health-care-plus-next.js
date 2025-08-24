@@ -9,6 +9,10 @@ import { AppointmentForm } from './AppointmentForm';
 import { toast } from 'sonner';
 
 export function AppointmentsTab() {
+
+
+
+  
   const [appointments, setAppointments] = useState([
     {
       id: '1',

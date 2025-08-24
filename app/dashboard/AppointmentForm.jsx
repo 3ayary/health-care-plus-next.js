@@ -5,6 +5,7 @@ import { Label } from '../../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 
 export function AppointmentForm({ appointment, onSubmit, onCancel }) {
+  
   const [formData, setFormData] = useState({
     patientName: '',
     doctorName: '',

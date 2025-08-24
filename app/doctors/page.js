@@ -1,6 +1,6 @@
 'use client';
 import { DoctorCard } from '../../components/DoctorCard';
-import { hospitalData } from '../../constants/hospitalData';
+import { useHospitalData } from '../../constants/hospitalData';
 import { Input } from '../../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { useState } from 'react';
@@ -8,12 +8,13 @@ import { useState } from 'react';
 export default function Page() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState('all');
+    const { loading, services, doctors, stats, contactInfo } = useHospitalData();
 
   // Get unique specialties
-  const specialties = ['all', ...new Set(hospitalData.doctors.map(doctor => doctor.specialty))];
+  const specialties = ['all', ...new Set(doctors.map(doctor => doctor.specialty))];
 
   // Filter doctors based on search and specialty
-  const filteredDoctors = hospitalData.doctors.filter(doctor => {
+  const filteredDoctors = doctors.filter(doctor => {
     const matchesSearch = doctor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          doctor.specialty.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesSpecialty = selectedSpecialty === 'all' || doctor.specialty === selectedSpecialty;
@@ -56,7 +57,7 @@ export default function Page() {
         {/* Results count */}
         <div className="text-center mb-8">
           <p className="text-gray-600">
-            Showing {filteredDoctors.length} of {hospitalData.doctors.length} doctors
+            Showing {filteredDoctors.length} of {doctors.length} doctors
           </p>
         </div>
 
@@ -65,7 +66,7 @@ export default function Page() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredDoctors.map((doctor, index) => {
               // Find the original index in the full doctors array
-              const originalIndex = hospitalData.doctors.findIndex(d => d.name === doctor.name);
+              const originalIndex = doctors.findIndex(d => d.name === doctor.name);
               return (
                 <DoctorCard 
                   key={index} 

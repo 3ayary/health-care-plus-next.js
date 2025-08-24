@@ -1,7 +1,10 @@
+'use client';
 import { StatCard } from './StatCard';
-import { stats } from '../constants/hospitalData';
+import { useHospitalData } from '../constants/hospitalData';
 
 export function AboutSection() {
+      const { loading, services, doctors, stats, contactInfo } = useHospitalData();
+
   return (
     <section id="about" className="py-20 bg-blue-50">
       <div className="container mx-auto px-4">

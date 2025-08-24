@@ -1,10 +1,13 @@
+'use client';
 import { Card, CardContent } from '../../components/ui/card';
 import { StatCard } from '../../components/StatCard';
-import { hospitalData } from '../../constants/hospitalData';
+import { useHospitalData } from '../../constants/hospitalData';
 import { ImageWithFallback } from '../../components/figma/ImageWithFallback';
 import { Award, Users, Heart, Shield, Target, Eye } from 'lucide-react';
 
 export default function page() {
+      const { loading, services, doctors, stats, contactInfo } = useHospitalData();
+
   return (
     <div className="py-16">
       <div className="container mx-auto px-4">
@@ -64,7 +67,7 @@ export default function page() {
 
         {/* Statistics */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
-          {hospitalData.stats.map((stat, index) => (
+          {stats.map((stat, index) => (
             <StatCard key={index} {...stat} />
           ))}
         </div>

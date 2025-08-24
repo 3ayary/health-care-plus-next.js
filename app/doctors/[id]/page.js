@@ -1,5 +1,6 @@
+'use client';
 import Link from 'next/link';
-import { hospitalData } from '../../../constants/hospitalData';
+import { useHospitalData } from '../../../constants/hospitalData';
 import { Button } from '../../../components/ui/button';
 import { Badge } from '../../../components/ui/badge';
 import { Card, CardContent } from '../../../components/ui/card';
@@ -7,10 +8,11 @@ import { ArrowLeft, MapPin, Phone, Mail, Clock, Award, GraduationCap } from 'luc
 import { ImageWithFallback } from '../../../components/figma/ImageWithFallback';
 
 export default function DoctorDetailsPage({params}) {
-  
+      const { loading, services, doctors, stats, contactInfo } = useHospitalData();
+
   const {id} = params
   const doctorIndex = parseInt(id || '0');
-  const doctor = hospitalData.doctors[doctorIndex % hospitalData.doctors.length];
+  const doctor = doctors[doctorIndex % doctors.length];
 
   if (!doctor) {
     return (
@@ -41,7 +43,7 @@ export default function DoctorDetailsPage({params}) {
             <div className="flex flex-col md:flex-row gap-8 mb-12">
               <div className="w-64 h-64 mx-auto md:mx-0 flex-shrink-0">
                 <ImageWithFallback
-                  src={doctor.image}
+                  src={doctor.imgUrl}
                   alt={doctor.name}
                   className="w-full h-full object-cover rounded-lg"
                 />

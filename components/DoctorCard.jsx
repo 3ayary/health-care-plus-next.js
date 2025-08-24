@@ -4,7 +4,7 @@ import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 
-export function DoctorCard({id, name, specialty, description, image, showBookButton = false, index = 0 }) {
+export function DoctorCard({id, name, specialty, description, imgUrl, showBookButton = false, index = 0 }) {
   const doctorId = id; 
 
   return (
@@ -12,7 +12,7 @@ export function DoctorCard({id, name, specialty, description, image, showBookBut
       <CardContent className="p-6">
         <div className="text-center mb-4">
           <ImageWithFallback
-            src={image}
+            src={imgUrl}
             alt={name}
             className="w-32 h-32 object-cover rounded-full mx-auto mb-4"
           />
