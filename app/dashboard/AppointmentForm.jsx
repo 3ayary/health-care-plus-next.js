@@ -1,89 +1,109 @@
-import { useState, useEffect } from 'react';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+import { useState, useEffect } from "react";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
+import { useHospitalData } from "../../constants/hospitalData";
+import { updateAppointment } from "@/lib/services/appointmentService";
 
-export function AppointmentForm({ appointment, onSubmit, onCancel }) {
-  
+export function AppointmentForm({
+  appointment,
+  onCancel,
+  defaultDoctor,
+}) {
+  const {doctors } = useHospitalData();
+
+  const doctorName = defaultDoctor.name || "";
+
   const [formData, setFormData] = useState({
-    patientName: '',
-    doctorName: '',
-    date: '',
-    time: '',
-    service: '',
-    status: 'scheduled',
-    phone: '',
-    email: ''
+    patientName: "",
+    doctor_id: "",
+    date: "",
+    time: "",
+    status: "pending",
+    phone: "",
   });
 
   useEffect(() => {
     if (appointment) {
       setFormData({
-        patientName: appointment.patientName,
-        doctorName: appointment.doctorName,
-        date: appointment.date,
-        time: appointment.time,
-        service: appointment.service,
-        status: appointment.status,
-        phone: appointment.phone,
-        email: appointment.email
+        patientName: appointment.patientName || "",
+        doctorName: appointment.doctorName || "",
+        date: appointment.date || "",
+        time: appointment.time || "",
+        status: appointment.status || "pending",
+        phone: appointment.phone || "",
       });
     }
   }, [appointment]);
 
-  const handleSubmit = (e) => {
+  // 🟢 هنا التعديل فقط
+  const handleUpdate = async (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    try {
+      const updated = await updateAppointment(appointment.id, formData);
+      console.log("Appointment updated:", updated);
+      toast.success("Appointment updated successfully!");
+    } catch (err) {
+      console.error("Error updating appointment:", err.message);
+    }
   };
 
-  const doctors = [
-    'Dr. Sarah Johnson',
-    'Dr. Michael Chen',
-    'Dr. Emily Davis',
-    'Dr. David Wilson',
-    'Dr. Lisa Anderson'
-  ];
 
-  const services = [
-    'General Consultation',
-    'Cardiology Consultation',
-    'Orthopedic Consultation',
-    'Dermatology Consultation',
-    'Pediatric Consultation',
-    'Emergency Care'
-  ];
+  const doctorsList = doctors.map((doc) => doc.name);
 
+console.log(doctorsList.name);
+
+
+  const handleEditappointments = async (updatedDoctor) => {
+    const doctor = await updateDoctor(updatedDoctor.id, updatedDoctor);
+    setDoctors(doctors.map(d => d.id === doctor.id ? doctor : d));
+    setEditingDoctor(null);
+    setIsDialogOpen(false);
+    toast.success("Doctor updated successfully");
+  };
+  
+  console.log(doctorsList);
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleUpdate} className="space-y-4">
       <div>
         <Label htmlFor="patientName">Patient Name</Label>
         <Input
           id="patientName"
           value={formData.patientName}
-          onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
+          onChange={(e) =>
+            setFormData({ ...formData, patientName: e.target.value })
+          }
           required
         />
       </div>
-
+{/*  هو ده اللي عامل المصايب كلها لما تفوقله ابقي اركز ظبطه
       <div>
         <Label htmlFor="doctorName">Doctor</Label>
         <Select
-          value={formData.doctorName}
-          onValueChange={(value) => setFormData({ ...formData, doctorName: value })}
+          value={formData.doctor_id}
+          onValueChange={(value) =>
+            setFormData({ ...formData, doctor_id: value })
+          }
         >
           <SelectTrigger>
             <SelectValue placeholder="Select a doctor" />
           </SelectTrigger>
           <SelectContent>
-            {doctors.map((doctor) => (
+            {doctorsList.map((doctor) => (
               <SelectItem key={doctor} value={doctor}>
                 {doctor}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </div> */}
 
       <div className="grid grid-cols-2 gap-4">
         <div>
@@ -106,25 +126,6 @@ export function AppointmentForm({ appointment, onSubmit, onCancel }) {
             required
           />
         </div>
-      </div>
-
-      <div>
-        <Label htmlFor="service">Service</Label>
-        <Select
-          value={formData.service}
-          onValueChange={(value) => setFormData({ ...formData, service: value })}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Select a service" />
-          </SelectTrigger>
-          <SelectContent>
-            {services.map((service) => (
-              <SelectItem key={service} value={service}>
-                {service}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </div>
 
       <div>
@@ -155,23 +156,12 @@ export function AppointmentForm({ appointment, onSubmit, onCancel }) {
         />
       </div>
 
-      <div>
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          value={formData.email}
-          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-          required
-        />
-      </div>
-
       <div className="flex justify-end space-x-2 pt-4">
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
         <Button type="submit">
-          {appointment ? 'Update' : 'Add'} Appointment
+          {appointment ? "Update" : "Add"} Appointment
         </Button>
       </div>
     </form>

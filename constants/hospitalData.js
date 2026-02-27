@@ -21,7 +21,7 @@ import {
 
 
 
-import { getDoctors , getDoctorNameById } from "../lib/services/doctorService";
+import { getDoctors  } from "../lib/services/doctorService";
 
 export  function useHospitalData() {
   const [loading, setLoading] = useState(true);

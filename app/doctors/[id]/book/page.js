@@ -85,18 +85,7 @@ export default function Page() {
     "4:30 PM",
   ];
 
-  const insuranceProviders = [
-    "Blue Cross Blue Shield",
-    "Aetna",
-    "Cigna",
-    "UnitedHealth",
-    "Medicare",
-    "Medicaid",
-    "Kaiser Permanente",
-    "Humana",
-    "Self-Pay",
-    "Other",
-  ];
+
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));

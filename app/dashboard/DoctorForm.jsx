@@ -33,7 +33,7 @@ export function DoctorForm({ doctor, onSubmit, onCancel }) {
   });
 
   const [uploading, setUploading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+
   const [errors, setErrors] = useState({});
   useEffect(() => {
     if (doctor) {
@@ -49,13 +49,6 @@ export function DoctorForm({ doctor, onSubmit, onCancel }) {
     }
   }, [doctor]);
 
-  // Clear errors when data changes
-  const handleInputChange = (field, value) => {
-    setFormData({ ...formData, [field]: value });
-    if (errors[field]) {
-      setErrors({ ...errors, [field]: null });
-    }
-  };
 
   const handleImageUpload = async (e) => {
     try {
@@ -96,7 +89,6 @@ export function DoctorForm({ doctor, onSubmit, onCancel }) {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
 
     try {
       let data;
@@ -125,23 +117,6 @@ export function DoctorForm({ doctor, onSubmit, onCancel }) {
       console.error("Database error:", err);
       const errorMessage = err.message || "Database error occurred";
       setErrors({ submit: errorMessage });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleUpdate = async (updatedFields) => {
-    try {
-      // Only the changed fields will be updated in the database
-      const updatedDoctor = await updateDoctor(doctor.id, updatedFields);
-
-      // Update local state with the returned data
-      setDoctor((prevDoctor) => ({
-        ...prevDoctor,
-        ...updatedDoctor,
-      }));
-    } catch (error) {
-      console.error("Update failed", error);
     }
   };
 
@@ -157,6 +132,7 @@ export function DoctorForm({ doctor, onSubmit, onCancel }) {
     "Internal Medicine",
     "Gynecologist",
   ];
+  
   return (
     <form
       onSubmit={handleSubmit}
